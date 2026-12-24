@@ -2,11 +2,11 @@
 
 A VS Code extension that hides and shows chosen `files.exclude` patterns with one key, while the rest stay hidden.
 
-Some files should never clutter the Explorer, such as `.venv` and `__pycache__`. Others are only in the way most of the time, such as `uv.lock` and `LICENSE`. This extension toggles the second kind and leaves the first kind alone.
+Some files should never clutter the Explorer, such as `.venv` and `__pycache__`. Others are only in the way most of the time, such as `uv.lock` or a `data` folder. This extension toggles the second kind and leaves the first kind alone.
 
 ## Setup
 
-In your project's `.vscode/settings.json`, write `files.exclude` as usual, then list the patterns that should toggle:
+In your project's `.vscode/settings.json`, write `files.exclude` as usual, then put a `// @toggle` comment above the entries that should toggle:
 
 ```jsonc
 {
@@ -15,17 +15,16 @@ In your project's `.vscode/settings.json`, write `files.exclude` as usual, then 
         ".venv": true,
         "**/__pycache__": true,
 
-        // Sometimes useful
+        // @toggle
         "uv.lock": true,
-        "LICENSE": true
-    },
-    "selectiveFilesExclude.toggle": ["uv.lock", "LICENSE"]
+        "data": true
+    }
 }
 ```
 
-Each listed pattern must be written exactly as it is in `files.exclude`.
-
-To toggle the same patterns in every project, put `selectiveFilesExclude.toggle` in your user settings too. The two lists are combined. A pattern still only toggles in projects whose own `files.exclude` contains it.
+- The comment needs its own line. It applies to every entry below it, down to the next blank line.
+- You can have several groups, and add a note after the marker, such as `// @toggle Docs`.
+- An entry toggles as a whole. To toggle `.gitignore` but not `.venv`, write them as two entries, not as `.{gitignore,venv}`.
 
 ## Use
 
@@ -34,7 +33,7 @@ Click the eye in the Explorer header, or run one of these from the Command Palet
 - **Selective Files Exclude: Hide Selected Files**
 - **Selective Files Exclude: Show Selected Files**
 
-An open eye means at least one listed pattern is showing. A closed eye means they are all hidden. The eye is greyed out when there is nothing to toggle.
+An open eye means at least one marked entry is showing. A closed eye means they are all hidden. The eye is greyed out when there is nothing to toggle.
 
 VS Code only shows the Explorer's header buttons while the mouse is over it or it has focus. To keep them visible, set `"workbench.view.alwaysShowHeaderActions": true`.
 
@@ -69,6 +68,7 @@ There is no default shortcut. To use one key for both directions, add this to yo
 
 - Only `files.exclude` entries in a folder's `.vscode/settings.json` can toggle. Entries in user settings or in a `.code-workspace` file never change.
 - Entries with a `when` condition can't toggle.
+- The marker is an ordinary comment to VS Code, so a tool that strips comments from `settings.json` also removes it.
 
 ## Install
 

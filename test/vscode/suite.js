@@ -58,11 +58,10 @@ const SETTINGS = `{
         // Always hidden
         "secret.txt": true,   
 
-        // Sometimes useful
+        // @toggle Sometimes useful
         "uv.lock":   true,
-        "LICENSE": true, // from the user's list
-    },
-    "selectiveFilesExclude.toggle": ["uv.lock"]
+        "LICENSE": true,
+    }
 }`;
 const SHOWN = SETTINGS.replace('"uv.lock":   true', '"uv.lock":   false').replace(
   '"LICENSE": true',
@@ -81,7 +80,7 @@ const single = {
     await untilContext(true, true);
     await untilVisible("one", ["main.py"]);
   },
-  async "show reveals the listed files only, from both lists"() {
+  async "show reveals the marked files only"() {
     await show();
     assert.equal(read("one"), SHOWN);
     await untilContext(true, false);
@@ -116,15 +115,22 @@ const single = {
     await vscode.commands.executeCommand("workbench.action.files.revert");
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
   },
-  async "an unmatched repo pattern is named once, and the rest still toggle"() {
-    const text = SETTINGS.replace('["uv.lock"]', '["uv.lock", "typo"]');
+  async "a marker that does nothing is reported once, and the rest still toggle"() {
+    const text = SETTINGS.replace("// Always hidden", "// @toggle\n");
     write("one", text);
     await show();
-    assert.match(messages.pop(), /not toggled: "typo"/);
+    assert.match(messages.pop(), /"@toggle" comment on line 3 does nothing/);
     assert.match(read("one"), /"uv\.lock": {3}false/);
     await hide();
     assert.deepEqual(messages, []);
     assert.equal(read("one"), text);
+  },
+  async "the icon follows a marker being removed and put back"() {
+    // Only a comment changes, so VS Code sends no configuration change.
+    write("one", SETTINGS.replace("@toggle", ""));
+    await untilContext(false, false);
+    write("one", SETTINGS);
+    await untilContext(true, true);
   },
   async "a broken file: changes nothing"() {
     const text = SETTINGS.slice(0, -1);
@@ -146,7 +152,7 @@ const single = {
     await untilContext(true, true);
     await vscode.commands.executeCommand("workbench.action.closeAllEditors");
   },
-  async "nothing listed matches: says so"() {
+  async "nothing marked: says so"() {
     write("one", '{"files.exclude": {"secret.txt": true}}');
     await untilContext(false, false);
     await show();
@@ -175,12 +181,6 @@ const multi = {
     assert.equal(read("one"), SHOWN);
     assert.equal(read("two"), SHOWN);
     await untilVisible("two", ["LICENSE", "main.py", "uv.lock"]);
-  },
-  async "one folder's list doesn't affect another"() {
-    write("two", '{"files.exclude": {"uv.lock": true, "LICENSE": true}}');
-    await hide();
-    await show();
-    assert.equal(read("two"), '{"files.exclude": {"uv.lock": true, "LICENSE": false}}');
   },
   async "a problem in one folder stops the toggle in all of them"() {
     write("one", SETTINGS);

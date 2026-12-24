@@ -29,21 +29,6 @@
     }
   },
   "contributes": {
-    "configuration": {
-      "title": "Selective Files Exclude",
-      "properties": {
-        "selectiveFilesExclude.toggle": {
-          "type": "array",
-          "items": {
-            "type": "string"
-          },
-          "uniqueItems": true,
-          "default": [],
-          "scope": "resource",
-          "markdownDescription": "Patterns to hide and show. Each one must exactly match an entry in `#files.exclude#` in the folder's `.vscode/settings.json`. Entries that aren't listed here never change. Lists in your user settings and in a folder's settings are combined."
-        }
-      }
-    },
     "commands": [
       {
         "command": "selectiveFilesExclude.hide",

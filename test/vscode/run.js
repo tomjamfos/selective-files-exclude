@@ -12,7 +12,6 @@ const VSCODE =
 const TIMEOUT_MS = 50_000;
 
 const USER_SETTINGS = {
-  "selectiveFilesExclude.toggle": ["LICENSE"],
   // These would change other lines if the extension saved through an editor.
   "editor.formatOnSave": true,
   "files.trimTrailingWhitespace": true,
