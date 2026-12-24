@@ -1,0 +1,29 @@
+{
+  "name": "selective-files-exclude",
+  "displayName": "Selective Files Exclude",
+  "description": "Hide and show chosen files.exclude patterns with one key, while the rest stay hidden.",
+  "version": "0.1.0",
+  "publisher": "local",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.90.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "files.exclude",
+    "exclude",
+    "hide",
+    "toggle",
+    "explorer"
+  ],
+  "main": "./src/extension.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "jsonc-parser": "^3.3.1"
+  }
+}
